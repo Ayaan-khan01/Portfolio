@@ -42,3 +42,7 @@ Motion respects `prefers-reduced-motion`. Google Fonts and animation libraries a
 - The original portrait asset is bundled at `assets/portrait.webp`.
 - The hero shows the photograph as the primary image, with a lower-density, higher-contrast particle layer over it.
 - If canvas rendering is unavailable, the photograph remains visible as a graceful fallback.
+
+
+## Portrait opacity
+- The right-side portrait is intentionally subtle: 46% opacity on desktop and 40% on smaller screens, with the particle treatment retained above it.

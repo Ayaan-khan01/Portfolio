@@ -565,7 +565,7 @@
       z-index:2 !important;
       height:91% !important;
       max-width:78% !important;
-      opacity:.74 !important;
+      opacity:.46 !important;
       object-fit:contain;
       object-position:center center;
       filter:grayscale(1) contrast(1.28) brightness(.82) !important;
@@ -581,7 +581,7 @@
     .portrait-halo { z-index:0; }
     .portrait-index { z-index:4; }
     @media (max-width:640px) {
-      #portrait-fallback { height:88% !important; max-width:80% !important; opacity:.70 !important; }
+      #portrait-fallback { height:88% !important; max-width:80% !important; opacity:.40 !important; }
       #portrait-canvas { opacity:.24; }
     }
 
@@ -861,8 +861,8 @@
         if (!reduceMotion) raf = requestAnimationFrame(draw);
       }
 
-      photo.onload = () => { resize(); makeParticles(); draw(); fallback.style.opacity = '.74'; };
-      photo.onerror = () => { canvas.hidden = true; fallback.style.opacity = '.9'; fallback.style.filter = 'grayscale(1) contrast(1.08)'; };
+      photo.onload = () => { resize(); makeParticles(); draw(); fallback.style.opacity = '.46'; };
+      photo.onerror = () => { canvas.hidden = true; fallback.style.opacity = '.46'; fallback.style.filter = 'grayscale(1) contrast(1.08)'; };
       if (photo.complete && photo.naturalWidth) { resize(); makeParticles(); draw(); }
       if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduceMotion) draw(); }).observe(wrap);
       else window.addEventListener('resize', () => { resize(); if (reduceMotion) draw(); });
