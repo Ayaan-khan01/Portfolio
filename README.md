@@ -36,3 +36,9 @@ Upload the complete folder to Vercel, Netlify, or GitHub Pages. Keep the `assets
 The top reading-progress rail is deliberately independent of the portrait canvas and animation libraries. It reads Lenis progress when available and falls back to native browser scrolling, so the bar can still work when an optional library or the portrait canvas cannot initialize. It also refreshes when the page size changes and exposes its value to assistive technology.
 
 Motion respects `prefers-reduced-motion`. Google Fonts and animation libraries are loaded from public CDNs; the site retains its static visual layout if optional animation libraries are unavailable.
+
+
+## Portrait rendering
+- The original portrait asset is bundled at `assets/portrait.webp`.
+- The hero shows the photograph as the primary image, with a lower-density, higher-contrast particle layer over it.
+- If canvas rendering is unavailable, the photograph remains visible as a graceful fallback.

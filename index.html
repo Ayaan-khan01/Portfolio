@@ -558,6 +558,33 @@
       .portrait-wrap { translate:none !important; }
     }
 
+    /* Portrait rendering fix: keep the real photograph visible beneath the particle layer.
+       The earlier .035 inline opacity made the points look like an abstract dotted sphere. */
+    .portrait-wrap { isolation:isolate; }
+    #portrait-fallback {
+      z-index:2 !important;
+      height:91% !important;
+      max-width:78% !important;
+      opacity:.74 !important;
+      object-fit:contain;
+      object-position:center center;
+      filter:grayscale(1) contrast(1.28) brightness(.82) !important;
+      mix-blend-mode:normal;
+      -webkit-mask-image:radial-gradient(ellipse 55% 51% at 50% 46%, #000 56%, rgba(0,0,0,.92) 75%, rgba(0,0,0,.40) 88%, transparent 100%);
+      mask-image:radial-gradient(ellipse 55% 51% at 50% 46%, #000 56%, rgba(0,0,0,.92) 75%, rgba(0,0,0,.40) 88%, transparent 100%);
+    }
+    #portrait-canvas {
+      z-index:3;
+      opacity:.42;
+      mix-blend-mode:screen;
+    }
+    .portrait-halo { z-index:0; }
+    .portrait-index { z-index:4; }
+    @media (max-width:640px) {
+      #portrait-fallback { height:88% !important; max-width:80% !important; opacity:.70 !important; }
+      #portrait-canvas { opacity:.24; }
+    }
+
   </style>
 </head>
 <body>
@@ -773,14 +800,14 @@
 
       function makeParticles() {
         const sample = document.createElement('canvas');
-        const sw = 180, sh = Math.max(180, Math.round(180 * photo.height / photo.width));
+        const sw = 210, sh = Math.max(180, Math.round(210 * photo.height / photo.width));
         sample.width = sw; sample.height = sh;
         const sctx = sample.getContext('2d', { willReadFrequently: true });
         sctx.drawImage(photo, 0, 0, sw, sh);
         const pixels = sctx.getImageData(0, 0, sw, sh).data;
         const pts = [];
-        for (let y = 1; y < sh; y += 2) {
-          for (let x = 1; x < sw; x += 2) {
+        for (let y = 1; y < sh; y += 3) {
+          for (let x = 1; x < sw; x += 3) {
             const i = (y * sw + x) * 4;
             const alpha = pixels[i + 3] / 255;
             const lum = (pixels[i] * .299 + pixels[i + 1] * .587 + pixels[i + 2] * .114) / 255;
@@ -788,7 +815,8 @@
             // Keep the portrait as a soft oval rather than rendering the photo's full background.
             const edge = Math.hypot((u - .49) / .52, (v - .47) / .58);
             if (alpha < .15 || edge > 1 || Math.random() < edge * .43) continue;
-            pts.push({ x: (u - .5), y: (v - .5), z: (Math.random() - .5) * 30, lum, a: .28 + lum * .58, r: .42 + Math.random() * 1.03, phase: Math.random() * Math.PI * 2 });
+            const tone = Math.max(0, Math.min(1, (lum - .08) / .82));
+            pts.push({ x: (u - .5), y: (v - .5), z: (Math.random() - .5) * 22, lum, a: .08 + Math.pow(tone, 1.45) * .68, r: .38 + tone * .78 + Math.random() * .28, phase: Math.random() * Math.PI * 2 });
           }
         }
         particles = pts;
@@ -826,14 +854,14 @@
             x += dx / dist * push; y += dy / dist * push;
           }
           const alpha = Math.min(.92, p.a * (.83 + .17 * perspective));
-          const shade = Math.round(150 + p.lum * 100);
+          const shade = Math.round(92 + Math.pow(p.lum, 1.25) * 158);
           ctx.fillStyle = `rgba(${shade},${shade},${shade - 3},${alpha})`;
           ctx.beginPath(); ctx.arc(x, y, p.r * perspective, 0, Math.PI * 2); ctx.fill();
         }
         if (!reduceMotion) raf = requestAnimationFrame(draw);
       }
 
-      photo.onload = () => { resize(); makeParticles(); draw(); fallback.style.opacity = '.035'; };
+      photo.onload = () => { resize(); makeParticles(); draw(); fallback.style.opacity = '.74'; };
       photo.onerror = () => { canvas.hidden = true; fallback.style.opacity = '.9'; fallback.style.filter = 'grayscale(1) contrast(1.08)'; };
       if (photo.complete && photo.naturalWidth) { resize(); makeParticles(); draw(); }
       if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduceMotion) draw(); }).observe(wrap);
